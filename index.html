@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AutoDrive Car Portal</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+
+body{padding-bottom:50px;background:linear-gradient(135deg,#594313,#8a6921 50%,#49360f)}
+
+.contact-bar{display:flex;justify-content:center;align-items:center;gap:0;padding:10px 24px;background:#fff;color:#222;border-bottom:1px solid #e8dfd8;font-size:15px}
+.contact-item{display:flex;align-items:center;gap:8px;padding:4px 16px}
+.contact-item+.contact-item{border-left:1px solid #e8e8e8}
+.contact-item svg{width:20px;height:20px;flex:0 0 20px;fill:currentColor}
+.contact-item a{color:inherit;text-decoration:none}
+.contact-item a:hover{text-decoration:underline}
+.hours-item{position:relative}
+.hours-toggle{display:flex;align-items:center;gap:8px;padding:4px 0;border:0;background:transparent;color:inherit;font:inherit;white-space:nowrap;cursor:pointer}
+.hours-toggle:focus-visible{outline:2px solid #715316;outline-offset:3px}
+.hours-popover{position:absolute;z-index:20;top:calc(100% + 13px);right:0;width:230px;padding:12px 16px;background:#fff;border:1px solid #ddd;border-radius:3px;box-shadow:0 5px 16px rgba(0,0,0,0.2);opacity:0;visibility:hidden;transform:translateY(-4px);transition:opacity 0.18s ease,transform 0.18s ease,visibility 0.18s}
+.hours-popover::before{content:"";position:absolute;right:26px;top:-7px;width:12px;height:12px;background:#fff;border-top:1px solid #ddd;border-left:1px solid #ddd;transform:rotate(45deg)}
+.hours-item:hover .hours-popover,.hours-item:focus-within .hours-popover{opacity:1;visibility:visible;transform:translateY(0)}
+.hours-popover ul{position:relative;list-style:none}
+.hours-popover li{display:flex;justify-content:space-between;gap:12px;padding:4px 0;color:#333;font-size:13px;white-space:nowrap}
+.hours-popover li.today{font-weight:bold}
+@media(max-width:600px){
+.contact-bar{flex-wrap:wrap;gap:5px;padding:8px 10px;font-size:13px}
+.contact-item{padding:4px 8px}
+.contact-item:first-child{width:100%;justify-content:center}
+.contact-item:nth-child(2){border-left:0}
+.hours-popover{right:-2px}
+}
+
+header{background:linear-gradient(110deg,#3d2c0c,#715316,#3d2c0c);color:#fff;padding:15px 30px;display:flex;justify-content:space-between;align-items:center;gap:20px}
+
+.logo{display:flex;align-items:center;gap:12px}
+
+.logo-img{width:190px;flex:0 0 190px}
+.logo-img img{display:block;width:100%;height:auto;object-fit:contain}
+
+@media(max-width:900px){
+header{padding:12px 16px;flex-wrap:wrap}
+header nav{order:3;width:100%;padding:8px 0 0}
+header nav ul{justify-content:center}
+}
+@media(max-width:600px){
+.logo-img{width:140px;flex-basis:140px}
+.logo h2{font-size:18px}
+.visitor{font-size:12px}
+header nav ul{gap:6px}
+header nav a{padding:7px 9px;font-size:14px}
+}
+
+.visitor{background:#696363;padding:8px 15px;border-radius:5px;font-size:14px}
+
+header nav{background:transparent}
+
+header nav ul{list-style:none;display:flex;gap:10px;flex-wrap:wrap}
+
+header nav a{color:#faf7f7;text-decoration:none;padding:8px 12px;display:block;border-radius:4px;transition:0.3s}
+
+header nav a:hover{background:#630404}
+
+header nav a.active{background:#0c0c0c}
+
+.box{max-width:1000px;margin:20px auto;padding:20px;background:linear-gradient(145deg,#49350d,#74571a);border:1px solid #b68b32;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,0.28)}
+
+#gallery{color:#fff}
+#gallery h2{color:#fff;font-family:Georgia,"Times New Roman",serif;letter-spacing:0.4px}
+#gallery>p{color:#d9caca;margin:8px 0}
+
+#about{padding:32px;color:#fff8e6;border-radius:8px;background:#80601b}
+#about h2{font-size:30px;margin-bottom:16px}
+#about p,#about li{font-size:18px;line-height:1.7}
+#about ul{margin:12px 0 22px 24px}
+#about li{margin-bottom:6px}
+.about-contact{padding:16px 18px;background:rgba(75,52,10,0.68);border-left:4px solid #e0b84c;border-radius:4px}
+.about-contact p+p{margin-top:5px}
+.about-city-image{display:block;width:100%;height:auto;margin:26px 0 22px;border:1px solid rgba(255,255,255,0.35);border-radius:8px;box-shadow:0 8px 22px rgba(0,0,0,0.35)}
+.showroom-info{padding:24px;background:rgba(55,39,9,0.82);border:1px solid rgba(224,184,76,0.6);border-radius:8px}
+.showroom-info h3{margin-bottom:10px;color:#f3d982;font-size:26px}
+.showroom-info>p{margin-bottom:20px}
+.showroom-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.showroom-grid h4{margin-bottom:8px;color:#f3d982;font-size:19px}
+.showroom-grid ul{margin:0 0 0 20px}
+@media(max-width:600px){
+.showroom-info{padding:18px}
+.showroom-grid{grid-template-columns:1fr;gap:18px}
+}
+.sec{display:none;animation:fadeIn 0.5s}
+.sec.active{display:block}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:20px;margin-top:15px}
+
+.card{border:1px solid #b68b32;border-radius:8px;overflow:hidden;cursor:pointer;text-align:center;padding-bottom:12px;color:#241805;background:linear-gradient(145deg,#f5e6b5,#d8b65f);box-shadow:0 5px 14px rgba(0,0,0,0.32);transition:transform 0.25s ease,box-shadow 0.25s ease,border-color 0.25s ease}
+
+.card:hover{transform:translateY(-4px) scale(1.02);border-color:#f0d47a;box-shadow:0 10px 22px rgba(196,6,6,0.24)}
+.card img{width:100%;height:150px;object-fit:cover}
+.card h3{margin:10px 8px 5px;color:#241805}
+.card p{color:#59451b}
+
+table{width:100%;border-collapse:collapse;margin-top:15px}
+
+th,td{border:1px solid #160202;padding:10px;text-align:left}
+
+th{background:#49350d;color:#fff8e6}
+
+.modal{display:none;position:fixed;z-index:1000;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,0.6);animation:fadeIn 0.3s}
+
+.modal-box{background:linear-gradient(145deg,#f4e3aa,#d1a947 58%,#f0d98f);color:#241805;margin:0;padding:24px;width:100%;height:100%;overflow-y:auto;position:relative}
+
+.close{position:absolute;right:15px;top:10px;font-size:28px;cursor:pointer;color:#392809;text-shadow:0 1px 3px rgba(255,255,255,0.65)}
+
+.modal-image{display:block;width:100%;height:min(45vh,480px);margin:16px 0;object-fit:contain;background:linear-gradient(135deg,#fff9e8,#ead69b);border:1px solid #b68b32;border-radius:10px}
+.modal-thumbnails{display:flex;gap:10px;margin:-8px 0 16px;overflow-x:auto}
+.modal-thumbnails button{width:110px;height:72px;padding:3px;border:2px solid #c9a64c;border-radius:6px;background:#f8edc8;cursor:pointer;flex:0 0 auto}
+.modal-thumbnails button.active{border-color:#8d1d1d}
+.modal-thumbnails img{width:100%;height:100%;object-fit:cover;border-radius:3px}
+.modal-thumbnails:empty{display:none}
+
+.details-grid{display:grid;grid-template-columns:110px 1fr;gap:8px 12px;margin:14px 0;padding:14px;border:1px solid #c6a147;border-radius:8px;background:rgba(255,250,231,0.88)}
+.details-grid dt{font-weight:bold}
+.details-grid dd{margin:0}
+.features-list{margin:8px 0 0 20px;line-height:1.6;color:#35270c}
+.seller-card{margin:18px 0;padding:16px 18px;border:1px solid #bd963d;border-left:5px solid #9c2525;border-radius:8px;background:linear-gradient(135deg,#fff4ce,#e8cc7f);box-shadow:0 7px 18px rgba(75,49,5,0.2)}
+.seller-card h3{margin-bottom:12px;color:#30220a}
+.seller-row{display:grid;grid-template-columns:130px 1fr;gap:12px;align-items:center;padding:7px 0;border-bottom:1px solid #e8e8e8}
+.seller-row:last-child{border-bottom:0}
+.seller-label{color:#604b20;font-size:14px;font-weight:bold}
+.seller-value{color:#241805;line-height:1.4}
+.seller-value a{color:#8f1c1c}
+
+@media(max-width:600px){
+.modal-box{padding:20px 16px}
+.modal-image{height:38vh}
+.seller-row{grid-template-columns:1fr;gap:3px}
+.vehicle-thumb{width:112px;height:72px}
+.vehicle-tooltip{left:0;width:min(250px,80vw)}
+}
+
+.table-wrap{overflow-x:auto}
+.table-wrap table{min-width:720px}
+.scheme-table{border-spacing:0 8px;border-collapse:separate;background:transparent}
+.scheme-table th{padding:14px 12px;text-align:center;color:#faf7f7;background:#49350d;border:0;border-bottom:3px solid #d5b866}
+.scheme-table th:first-child{border-radius:8px 0 0 0}
+.scheme-table th:last-child{border-radius:0 8px 0 0}
+.scheme-table td{padding:12px;background:#fff;vertical-align:middle;line-height:1.45;border-top:1px solid #eadede;border-bottom:1px solid #eadede}
+#warranty .scheme-table td,#finance .scheme-table td{color:#000}
+.scheme-table td:first-child{border-left:1px solid #eadede;border-radius:8px 0 0 8px}
+.scheme-table td:last-child{border-right:1px solid #eadede;border-radius:0 8px 8px 0}
+.scheme-table tbody tr:nth-child(even) td{background:#faf7f7}
+.scheme-table tbody tr{transition:transform 0.2s ease,box-shadow 0.2s ease}
+.scheme-table tbody tr:hover td{background:#f3a806}
+.vehicle-cell{position:relative;display:flex;align-items:center;gap:14px;min-width:250px;color:#160202;font-weight:bold;outline:none}
+.vehicle-thumb{width:128px;height:82px;object-fit:cover;border-radius:9px;border:2px solid #fff;box-shadow:0 5px 14px rgba(17,1,1,0.28);transition:transform 0.25s ease,box-shadow 0.25s ease,border-color 0.25s ease}
+.vehicle-cell:hover .vehicle-thumb,.vehicle-cell:focus .vehicle-thumb{transform:scale(1.08);border-color:#c40606;box-shadow:0 8px 20px rgba(196,6,6,0.32)}
+.vehicle-name{max-width:150px;line-height:1.25}
+.vehicle-tooltip{position:absolute;z-index:100;left:18px;top:calc(100% + 9px);width:270px;padding:14px 15px;color:#fff8e6;background:linear-gradient(145deg,#80601b,#49350d);border:1px solid #d5b866;border-radius:9px;box-shadow:0 10px 26px rgba(0,0,0,0.35);opacity:0;visibility:hidden;transform:translateY(-6px);transition:opacity 0.2s ease,transform 0.2s ease,visibility 0.2s;font-size:13px;font-weight:normal;pointer-events:none}
+.vehicle-tooltip strong{display:block;margin-bottom:7px;color:#f3d982;font-size:15px}
+.vehicle-tooltip span{display:block;margin:4px 0;line-height:1.35}
+.vehicle-cell:hover .vehicle-tooltip,.vehicle-cell:focus .vehicle-tooltip{opacity:1;visibility:visible;transform:translateY(0)}
+
+#warranty,#finance{
+position:relative;
+overflow:hidden;
+padding:28px 26px;
+border-radius:12px;
+background:linear-gradient(#00060e 0%);
+box-shadow:0 12px 30px rgba(240, 241, 241, 0.329);
+color:#fff;
+}
+#warranty::before,#finance::before{
+content:"";
+position:absolute;
+top:0;
+left:0;
+width:100%;
+height:5px;
+background:linear-gradient(rgb(238, 188, 23));
+}
+#warranty h2,#finance h2{
+position:relative;
+margin:2px 0 8px;
+padding-bottom:10px;
+color:#fff;
+font-family:Georgia,"Times New Roman",serif;
+font-size:32px;
+font-weight:700;
+letter-spacing:0.4px;
+text-shadow:0 2px 8px rgba(252, 237, 237, 0.35);
+}
+#warranty h2::after,#finance h2::after{
+content:"";
+display:block;
+width:82px;
+height:3px;
+margin-top:10px;
+background:#f1b91e;
+border-radius:999px;
+}
+#warranty>p,#finance>p{
+max-width:900px;
+margin:0 0 18px;
+color:#e8eff8;
+font-family:"Segoe UI",Arial,sans-serif;
+font-size:16px;
+line-height:1.65;
+letter-spacing:0.15px;
+}
+#warranty .table-wrap,#finance .table-wrap{
+background:rgba(255,255,255,0.97);
+padding:10px;
+border:1px solid rgba(213,184,102,0.55);
+border-radius:10px;
+}
+.scheme-table th{
+background:linear-gradient(135deg,#e6c638,#d3a50e);
+color:#0e0101;
+border-bottom:3px solid #d5b866;
+font-family:Georgia,"Times New Roman",serif;
+font-size:16px;
+letter-spacing:0.35px;
+}
+
+.ticker-wrap{position:fixed;bottom:0;width:100%;background:#0e0e00;color:rgb(252, 249, 249);padding:10px 0;overflow:hidden;white-space:nowrap}
+
+.ticker{display:inline-block;padding-left:100%;animation:move 18s linear infinite}
+
+@keyframes move{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+</style>
+</head>
+<body>
+
+<div class="contact-bar" aria-label="Dealership contact information">
+<div class="contact-item">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>
+<span>Plot 45-C, Shahrah-e-Faisal, Karachi</span>
+</div>
+<div class="contact-item">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.05 15.05 0 0 0 6.59 6.59l2.2-2.2a1 1 0 0 1 1.01-.24c1.12.37 2.33.56 3.58.56.55 0 1 .45 1 1V20c0 .55-.45 1-1 1C10.61 21 3 13.39 3 4c0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.19 2.46.56 3.58a1 1 0 0 1-.25 1.01l-2.19 2.2z"/></svg>
+<a href="tel:+923001234567">+92 300 1234567</a>
+</div>
+<div class="contact-item hours-item">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+<button class="hours-toggle" type="button" aria-label="Showroom hours" aria-describedby="hoursPopover"><span id="todayHours">Timing</span></button>
+<div class="hours-popover" id="hoursPopover" role="tooltip">
+<ul>
+<li data-day="1"><span>Monday</span><span>9:00-6:00 pm</span></li>
+<li data-day="2"><span>Tuesday</span><span>9:00-6:00 pm</span></li>
+<li data-day="3"><span>Wednesday</span><span>9:00-6:00 pm</span></li>
+<li data-day="4"><span>Thursday</span><span>9:00-6:00 pm</span></li>
+<li data-day="5"><span>Friday</span><span>9:00-6:00 pm</span></li>
+<li data-day="6"><span>Saturday</span><span>9:00-3:00 pm</span></li>
+<li data-day="0"><span>Sunday</span><span>Closed</span></li>
+</ul>
+</div>
+</div>
+</div>
+
+<header>
+<div class="logo"><div class="logo-img"><img src="Cars imgs/Carrio-Motor-Cars-logo-76591.png" alt="CARRIO MOTORS Logo"></div><h2>PAK MOTORS</h2></div>
+<nav aria-label="Main navigation">
+<ul>
+<li><a href="#" class="link active" onclick="tab('gallery',this)">Gallery</a></li>
+<li><a href="#" class="link" onclick="tab('warranty',this)">Warranty Schemes</a></li>
+<li><a href="#" class="link" onclick="tab('finance',this)">Finance Options</a></li>
+<li><a href="#" class="link" onclick="tab('about',this)">About Us &amp; Contact Us</a></li>
+</ul>
+</nav>
+<div class="visitor">Visitor Count: <strong id="vCount">1</strong></div>
+</header>
+
+<div class="box">
+<div id="gallery" class="sec active">
+<h2>Car Gallery</h2><p>For More Information, Click on Any Car:</p>
+<div class="grid">
+<div class="card" onclick="popup('Toyota Land Cruiser 300')">
+<img src="Cars imgs/Tayota img (3).jpg" alt="Toyota Land Cruiser 300"><h3>Toyota Land Cruiser 300</h3><p>Click for details</p></div>
+<div class="card" onclick="popup('Mercedes-AMG G 63')">
+<img src="Cars imgs/Mercedes img .webp" alt="Mercedes-AMG G 63"><h3>Mercedes-AMG G 63</h3><p>Click for details</p></div>
+<div class="card" onclick="popup('Ford F-150 Raptor')">
+<img src="Cars imgs/Ford img  (2).jpg" alt="Ford F-150 Raptor"><h3>Ford F-150 Raptor</h3><p>Click for details</p></div>
+<div class="card" onclick="popup('Toyota Corolla')">
+<img src="Cars imgs/download.jpg" alt="Toyota Corolla"><h3>Toyota Corolla</h3><p>Click for details</p></div>
+<div class="card" onclick="popup('Range Rover')">
+<img src="Cars imgs/front-left-side-47.avif" alt="Range Rover"><h3>Range Rover</h3><p>Click for details</p></div>
+
+<div class="card" onclick="popup('Honda Civic')">
+<img src="Cars imgs/images (1).jpg" alt="Honda Civic"><h3>Honda Civic</h3><p>Click for details</p></div>
+
+<div class="card" onclick="popup('Mitsubishi Pajero')">
+<img src="Cars imgs/images (2).jpg" alt="Mitsubishi Pajero"><h3>Mitsubishi Pajero</h3><p>Click for details</p></div>
+
+<div class="card" onclick="popup('Hyundai Sonata')">
+<img src="Cars imgs/images.jpg" alt="Hyundai Sonata"><h3>Hyundai Sonata</h3><p>Click for details</p></div>
+
+<div class="card" onclick="popup('Rolls Royce Phantom')">
+<img src="Cars imgs/2018-rolls-royce-phantom.jpg" alt="Rolls Royce Phantom"><h3>Rolls Royce Phantom</h3><p>Click for details</p></div>
+
+<div class="card" onclick="popup('KIA Sportage')">
+<img src="Cars imgs/images (15).jpg" alt="KIA Sportage"><h3>KIA Sportage</h3><p>Click for details</p></div>
+</div></div>
+
+<div id="warranty" class="sec">
+<h2>Warranty Guidance by Vehicle</h2>
+<p>Warranty duration and eligibility depend on model year, original market, mileage, service history, and dealer. Confirm coverage using the vehicle identification number (VIN) before purchase.</p>
+<div class="table-wrap">
+<table class="scheme-table">
+<tr><th>Vehicle</th><th>Warranty check</th><th>Key items to verify</th></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/Tayota img (3).jpg" alt="Toyota Land Cruiser 300">Toyota Land Cruiser 300</div></td><td>Confirm local/imported status and remaining coverage by VIN.</td><td>Engine, transmission, 4WD system, electronics, and service history.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/Mercedes img .webp" alt="Mercedes-AMG G 63">Mercedes-AMG G 63</div></td><td>Confirm AMG-specific coverage and authorized service history.</td><td>Engine, AMG drivetrain, differential locks, suspension, and electronics.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/Ford img  (2).jpg" alt="Ford F-150 Raptor">Ford F-150 Raptor</div></td><td>Confirm market eligibility and warranty transfer with a Ford dealer.</td><td>Engine, transmission, 4x4 system, suspension, and off-road-use exclusions.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/download.jpg" alt="Toyota Corolla">Toyota Corolla</div></td><td>Check remaining local or imported-vehicle coverage by VIN.</td><td>Engine, transmission, airbags, electrical systems, and scheduled servicing.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/front-left-side-47.avif" alt="Range Rover">Range Rover</div></td><td>Check age, mileage, import market, and service records with Land Rover.</td><td>Engine, transmission, AWD, air suspension, and electronic systems.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/images (1).jpg" alt="Honda Civic">Honda Civic</div></td><td>Confirm model-year, market, and remaining coverage with Honda.</td><td>Engine, CVT, airbags/driver aids, electrical systems, and service history.</td></tr>
+
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/images (2).jpg" alt="Mitsubishi Pajero">Mitsubishi Pajero</div></td><td>Coverage depends on generation, age, and local dealer support.</td><td>Engine, transmission, transfer case, 4WD system, and prior repairs.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/images.jpg" alt="Hyundai Sonata">Hyundai Sonata</div></td><td>Confirm model-year and local/imported warranty eligibility with Hyundai.</td><td>Engine, transmission, airbags/driver aids, electronics, and service history.</td></tr>
+
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/2018-rolls-royce-phantom.jpg" alt="Rolls Royce Phantom">Rolls Royce Phantom</div></td><td>Confirm global warranty coverage and authorized Rolls-Royce service network.</td><td>Engine, transmission, suspension, chassis, electronics, bespoke components, and service history.</td></tr>
+
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/images (15).jpg" alt="KIA Sportage">KIA Sportage</div></td><td>Confirm coverage through KIA Lucky Motors or the authorized dealer using the VIN and warranty card.</td><td>Engine, transmission, suspension, airbags, infotainment, scheduled service records, and warranty-transfer eligibility.</td></tr>
+</table></div></div>
+
+<div id="finance" class="sec">
+<h2>Finance Options & Schemes</h2>
+<p>These are illustrative sample plans, not live bank offers. Final down payment, markup, tenure, insurance, and eligibility depend on the lender, vehicle valuation, model year, and applicant approval.</p>
+<div class="table-wrap">
+<table class="scheme-table">
+<tr><th>Vehicle</th><th>Sample down payment</th><th>Sample tenure</th><th>Indicative markup</th><th>Plan notes</th></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/Tayota img (3).jpg" alt="Toyota Land Cruiser 300">Toyota Land Cruiser 300</div></td><td>30%</td><td>3-5 years</td><td>18%</td><td>Subject to bank valuation and comprehensive insurance.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/Mercedes img .webp" alt="Mercedes-AMG G 63">Mercedes-AMG G 63</div></td><td>35%</td><td>3-7 years</td><td>19%</td><td>High-value vehicle; lender approval and valuation required.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/Ford img  (2).jpg" alt="Ford F-150 Raptor">Ford F-150 Raptor</div></td><td>40%</td><td>1-5 years</td><td>17.5%</td><td>Imported-vehicle and model-year eligibility may vary.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/download.jpg" alt="Toyota Corolla">Toyota Corolla</div></td><td>30%</td><td>1-5 years</td><td>17.5%</td><td>Local bank options depend on model year and vehicle condition.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/front-left-side-47.avif" alt="Range Rover">Range Rover</div></td><td>40%</td><td>1-5 years</td><td>19%</td><td>Imported status, age, and lender valuation can affect eligibility.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/images (1).jpg" alt="Honda Civic">Honda Civic</div></td><td>30%</td><td>1-5 years</td><td>17.5%</td><td>Final terms depend on variant, model year, and lender approval.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/images (2).jpg" alt="Mitsubishi Pajero">Mitsubishi Pajero</div></td><td>40%</td><td>1-3 years</td><td>20%</td><td>Older/imported vehicles may not qualify with every lender.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/2018-rolls-royce-phantom.jpg" alt="Rolls Royce Phantom">Rolls Royce Phantom</div></td><td>40%</td><td>1-5 years</td><td>20%</td><td>Global warranty coverage and authorized service network required.</td></tr>
+<tr><td><div class="vehicle-cell"><img class="vehicle-thumb" src="Cars imgs/images (15).jpg" alt="KIA Sportage">KIA Sportage</div></td><td>30%</td><td>1-5 years</td><td>18%</td><td>Finance depends on model year, variant, bank valuation, insurance, and approved credit profile.</td></tr>
+</table></div></div>
+
+<div id="about" class="sec">
+<h2>About Us & Contact Us</h2>
+<img class="about-city-image" src="Cars imgs/o2mktrymprq21.jpg" alt="Karachi city skyline and Shahrah-e-Faisal at dusk">
+<div class="about-contact">
+<p><strong>Email ID:</strong> info@autodriveportal.com</p>
+<p><strong>Address:</strong> Plot 45-C, Shahrah-e-Faisal, Karachi</p>
+<p><strong>Contact Number:</strong> +92 300 1234567</p>
+</div>
+<section class="showroom-info" aria-labelledby="showroom-heading">
+<h3 id="showroom-heading">Our Showroom</h3>
+<p>Our showroom helps customers explore available vehicles and get clear information before making a decision. We aim to make the car-buying process straightforward, helpful, and comfortable.</p>
+<div class="showroom-grid">
+<div>
+<h4>What We Do</h4>
+<ul>
+<li>Showcase vehicles and explain their features, specifications, and listed prices.</li>
+<li>Help customers compare models based on their needs and budget.</li>
+<li>Share general guidance about warranty checks and available finance options.</li>
+<li>Answer questions and guide customers through the next steps of an enquiry.</li>
+</ul>
+</div>
+<div>
+<h4>How We Treat Our Customers</h4>
+<ul>
+<li>We listen to what each customer is looking for before suggesting options.</li>
+<li>We explain vehicle information and terms clearly, without pressure.</li>
+<li>We welcome questions and treat every customer with respect and patience.</li>
+<li>We aim to provide helpful support throughout the browsing and buying process.</li>
+</ul>
+</div>
+</div>
+</section>
+</div>
+</div>
+
+<div id="modal" class="modal">
+<div class="modal-box">
+<span class="close" onclick="document.getElementById('modal').style.display='none'">&times;</span>
+<h2 id="mTitle"></h2><hr style="margin:10px 0">
+<img id="mImage" class="modal-image" alt="">
+<div id="mThumbnails" class="modal-thumbnails" aria-label="Vehicle image gallery"></div>
+<p><strong>Price:</strong> <span id="mPrice"></span></p>
+<dl class="details-grid" id="mSpecs"></dl>
+<div class="seller-card" id="mSeller" aria-label="Vehicle sales executive"></div>
+<strong>Key Features:</strong>
+<ul class="features-list" id="mFeatures"></ul>
+</div></div>
+
+<div class="ticker-wrap"><div class="ticker" id="tick">Loading...</div></div>
+
+<script src="script.js"></script>
+</body>
+</html>
